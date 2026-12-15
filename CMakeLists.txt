@@ -8,10 +8,11 @@ add_subdirectory(external/JUCE)
 
 juce_add_plugin(LoudEnough
 	COMPANY_NAME "Matt Howe"
+	BUNDLE_ID "com.mackhowser.LoudEnough"
 	PLUGIN_MANUFACTURER_CODE Yrnm
 	PLUGIN_CODE Lmtr
 	FORMATS VST3 Standalone
-	PRODUCT_NAME "Loud Enough?"
+	PRODUCT_NAME "LoudEnough"
 	IS_SYNTH FALSE
 	NEEDS_MIDI_INPUT FALSE
 	NEEDS_MIDI_OUTPUT FALSE
