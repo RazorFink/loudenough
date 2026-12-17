@@ -7,6 +7,9 @@ class LoudnessProcessor : public juce::AudioProcessor
 public:
 	LoudnessProcessor();
 	~LoudnessProcessor() override = default;
+	void resetMeasurement();
+	float getIntegratedLufs() const noexcept { return integratedLufs.load(); }
+	float getPeakDb() const noexcept { return peakDb.load(); }
 
 	void prepareToPlay (double sampleRate, int samplesPerBlock) override;
 	void releaseResources() override 
@@ -32,6 +35,9 @@ public:
 	void changeProgramName (int, const juce::String&) override {}
 
 private:
+	std::atomic<float> integratedLufs { -14.2f };
+	std::atomic<float> peakDb { -0.8f };
+
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LoudnessProcessor)
 
 };

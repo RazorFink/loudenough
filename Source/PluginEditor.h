@@ -11,7 +11,14 @@ public:
 	void resized() override;
 
 private:
-	juce::Label label;
+	void reportPressed();
+	void resetPressed();
+	void announce (const juce::String& message);
+
+	LoudnessProcessor& loudnessProcessor;
+	juce::TextButton reportButton { "Report" };
+	juce::TextButton resetButton { "Reset" };
+	juce::TextEditor readout;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LoudnessEditor)
 };

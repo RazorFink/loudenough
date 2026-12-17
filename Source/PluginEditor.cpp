@@ -1,11 +1,29 @@
 #include "PluginEditor.h"
 
-LoudnessEditor::LoudnessEditor (LoudnessProcessor& p)
-	: AudioProcessorEditor (&p)
+namespace
 {
-	label.setText ("LoudEnough (skeleton)", juce::dontSendNotification);
-	label.setJustificationType (juce::Justification::centred);
-	addAndMakeVisible (label);
+	// "-14.2 becomes "minus 1.42 LUFS", which reads more naturally aloud
+	juce::String spoken (float value, const juce::String& unit)
+	{
+		const auto sign = value < 0.0f ? juce::String ("minus ") : juce::String();
+		return sign + juce::String (std::abs (value), 1) + " " + unit;
+	}
+}
+LoudnessEditor::LoudnessEditor (LoudnessProcessor& p)
+	: AudioProcessorEditor (&p),
+	  loudnessProcessor(p)
+{
+	reportButton.onClick = [this] { reportPressed(); };
+	resetButton.onClick = [this] { resetPressed(); };
+	addAndMakeVisible (reportButton);
+	addAndMakeVisible (resetButton);
+
+	readout.setMultiLine (true);
+	readout.setReadOnly (true);
+	readout.setCaretVisible (false);
+	readout.setTitle ("Loudness report");
+	readout.setText ("Press Report to read the current loudness.", juce::dontSendNotification);
+	addAndMakeVisible (readout);
 
 	setSize (400, 200);
 }
@@ -17,5 +35,29 @@ void LoudnessEditor::paint (juce::Graphics& g)
 
 void LoudnessEditor::resized()
 {
-	label.setBounds (getLocalBounds());
+	auto area = getLocalBounds().reduced (16);
+	auto buttonRow = area.removeFromTop (40);
+
+	reportButton.setBounds (buttonRow.removeFromLeft (buttonRow.getWidth() / 2).reduced (4));
+	resetButton.setBounds (buttonRow.reduced (4));
+	readout.setBounds (area.reduced (4));
+}
+
+void LoudnessEditor::reportPressed()
+{
+	announce ("Integrated loudness " + spoken (loudnessProcessor.getIntegratedLufs(), "LUFS")
+				+ ", peak " + spoken (loudnessProcessor.getPeakDb(), "dBFS"));
+}
+
+void LoudnessEditor::resetPressed()
+{
+	loudnessProcessor.resetMeasurement();
+	announce("Measurement reset");
+}
+
+void LoudnessEditor::announce (const juce::String& message)
+{
+	readout.setText (message, juce::dontSendNotification);
+	readout.setTitle ("Loudness report: " + message);
+	readout.grabKeyboardFocus();
 }

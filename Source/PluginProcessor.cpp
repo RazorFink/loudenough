@@ -8,6 +8,12 @@ LoudnessProcessor::LoudnessProcessor()
 {
 }
 
+void LoudnessProcessor::resetMeasurement()
+{
+	integratedLufs.store (-70.0f);
+	peakDb.store (-100.0f);
+}
+
 void LoudnessProcessor::prepareToPlay (double /*sampleRate*/, int /*samplesPerBlock*/)
 {
 }
