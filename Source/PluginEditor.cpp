@@ -45,8 +45,12 @@ void LoudnessEditor::resized()
 
 void LoudnessEditor::reportPressed()
 {
+	const auto peak = loudnessProcessor.getPeakDb();
+	const auto peakText = peak <= -100.0f ? juce::String ("no signal")
+					      : spoken (peak, "dBFS");
+
 	announce ("Integrated loudness " + spoken (loudnessProcessor.getIntegratedLufs(), "LUFS")
-				+ ", peak " + spoken (loudnessProcessor.getPeakDb(), "dBFS"));
+				+ ", peak " + peakText);
 }
 
 void LoudnessEditor::resetPressed()

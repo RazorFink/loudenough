@@ -10,8 +10,13 @@ LoudnessProcessor::LoudnessProcessor()
 
 void LoudnessProcessor::resetMeasurement()
 {
-	integratedLufs.store (-70.0f);
-	peakDb.store (-100.0f);
+	integratedLufs.store (-70.0f); //TODO: placeholder
+	resetRequested.store (true);
+}
+
+float LoudnessProcessor::getPeakDb() const noexcept
+{
+	return juce::Decibels::gainToDecibels (peakLinear.load(), -100.0f);
 }
 
 void LoudnessProcessor::prepareToPlay (double /*sampleRate*/, int /*samplesPerBlock*/)
@@ -31,7 +36,17 @@ bool LoudnessProcessor::isBusesLayoutSupported (const BusesLayout& layouts) cons
 void LoudnessProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
 	juce::ScopedNoDenormals noDenormals;
-	juce::ignoreUnused (buffer);
+	// The UI asks for a reset by setting this flag; we do the reset itself here
+	if (resetRequested.exchange (false))
+		peakLinear.store(0.0f);
+
+	float blockPeak = 0.0f;
+
+	for (int channel = 0; channel < buffer.getNumChannels(); ++channel)
+		blockPeak = juce::jmax (blockPeak, buffer.getMagnitude (channel, 0, buffer.getNumSamples()));
+
+	if (blockPeak > peakLinear.load())
+		peakLinear.store (blockPeak);
 }
 
 juce::AudioProcessorEditor* LoudnessProcessor::createEditor()
