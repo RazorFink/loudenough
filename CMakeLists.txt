@@ -33,3 +33,6 @@ target_link_libraries(LoudEnough
 	PUBLIC
 		juce::juce_recommended_config_flags
 		juce::juce_recommended_warning_flags)
+
+
+add_executable(KWeightingTest Tests/KWeightingTest.cpp)
