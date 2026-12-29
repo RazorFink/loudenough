@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Configure, build and test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          # Load the 64-bit Visual Studio build environment (same as the devshell function)
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          & "$vsPath\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+
+          cmake --version
+          ninja --version
+          Get-Command cl | Select-Object -ExpandProperty Source
+
+          cmake --preset release
+          cmake --build --preset release
+          ctest --test-dir build-release --output-on-failure
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: LoudEnough-windows-x64
+          path: |
+            build-release/LoudEnough_artefacts/Release/VST3/
+            build-release/LoudEnough_artefacts/Release/Standalone/
+          if-no-files-found: error
