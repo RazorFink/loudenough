@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
+#include "LoudnessMeter.h"
 
 class LoudnessProcessor : public juce::AudioProcessor
 {
@@ -35,7 +36,8 @@ public:
 	void changeProgramName (int, const juce::String&) override {}
 
 private:
-	std::atomic<float> integratedLufs { -14.2f }; //TODO: placeholder
+	std::atomic<float> integratedLufs { -100.0f };   // -100 means "no signal yet"
+	loudness::IntegratedLoudnessMeter meter;
 	std::atomic<float> peakLinear { 0.0f }; // largest absolute sample since reset
 	std::atomic<bool> resetRequested { false };
 

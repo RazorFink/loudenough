@@ -10,8 +10,9 @@ LoudnessProcessor::LoudnessProcessor()
 
 void LoudnessProcessor::resetMeasurement()
 {
-	integratedLufs.store (-70.0f); //TODO: placeholder
-	resetRequested.store (true);
+    resetRequested.store (true);
+    peakLinear.store (0.0f);
+    integratedLufs.store (-100.0f);
 }
 
 float LoudnessProcessor::getPeakDb() const noexcept
@@ -19,8 +20,11 @@ float LoudnessProcessor::getPeakDb() const noexcept
 	return juce::Decibels::gainToDecibels (peakLinear.load(), -100.0f);
 }
 
-void LoudnessProcessor::prepareToPlay (double /*sampleRate*/, int /*samplesPerBlock*/)
+void LoudnessProcessor::prepareToPlay (double sampleRate, int /*samplesPerBlock*/)
 {
+    meter.prepare (sampleRate, getTotalNumInputChannels());
+    peakLinear.store (0.0f);
+    integratedLufs.store (-100.0f);
 }
 
 bool LoudnessProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -35,18 +39,27 @@ bool LoudnessProcessor::isBusesLayoutSupported (const BusesLayout& layouts) cons
 
 void LoudnessProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
-	juce::ScopedNoDenormals noDenormals;
-	// The UI asks for a reset by setting this flag; we do the reset itself here
-	if (resetRequested.exchange (false))
-		peakLinear.store(0.0f);
+    juce::ScopedNoDenormals noDenormals;
 
-	float blockPeak = 0.0f;
+    if (resetRequested.exchange (false))
+    {
+        peakLinear.store (0.0f);
+        meter.reset();
+        integratedLufs.store (-100.0f);
+    }
 
-	for (int channel = 0; channel < buffer.getNumChannels(); ++channel)
-		blockPeak = juce::jmax (blockPeak, buffer.getMagnitude (channel, 0, buffer.getNumSamples()));
+    // Peak
+    float blockPeak = 0.0f;
 
-	if (blockPeak > peakLinear.load())
-		peakLinear.store (blockPeak);
+    for (int channel = 0; channel < buffer.getNumChannels(); ++channel)
+        blockPeak = juce::jmax (blockPeak, buffer.getMagnitude (channel, 0, buffer.getNumSamples()));
+
+    if (blockPeak > peakLinear.load())
+        peakLinear.store (blockPeak);
+
+    // Integrated loudness
+    meter.process (buffer.getArrayOfReadPointers(), buffer.getNumChannels(), buffer.getNumSamples());
+    integratedLufs.store ((float) meter.getIntegratedLufs());
 }
 
 juce::AudioProcessorEditor* LoudnessProcessor::createEditor()

@@ -36,3 +36,4 @@ target_link_libraries(LoudEnough
 
 
 add_executable(KWeightingTest Tests/KWeightingTest.cpp)
+add_executable(LoudnessMeterTest Tests/LoudnessMeterTest.cpp)
