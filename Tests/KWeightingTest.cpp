@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 #include <initializer_list>
+#include <exception>
 
 // Measures how much the filter boosts or cuts a sine wave of a given frequency.
 static double gainDb (double sampleRate, double frequency)
@@ -44,36 +45,44 @@ static void check (const char* name, double actual, double expected, double tole
 
 int main()
 {
-    // The standard's published 48 kHz coefficients
-    kw::KWeightingFilter f;
-    f.prepare (48000.0);
-
-    check ("48 kHz shelf b0", f.shelf.b0, 1.53512485958697, 1e-9);
-    check ("48 kHz shelf b1", f.shelf.b1, -2.69169618940638, 1e-9);
-    check ("48 kHz shelf b2", f.shelf.b2, 1.19839281085285, 1e-9);
-    check ("48 kHz shelf a1", f.shelf.a1, -1.69065929318241, 1e-9);
-    check ("48 kHz shelf a2", f.shelf.a2, 0.73248077421585, 1e-9);
-    check ("48 kHz highpass a1", f.highPass.a1, -1.99004745483398, 1e-9);
-    check ("48 kHz highpass a2", f.highPass.a2, 0.99007225036621, 1e-9);
-
-    // Gain in dB at a few frequencies (reference values from an earlier run, within 0.03 dB)
-    struct Expected
+    try
     {
-        double rate, freq, db;
-    };
+        // The standard's published 48 kHz coefficients
+        kw::KWeightingFilter f;
+        f.prepare (48000.0);
 
-    // clang-format off
-    for (const auto& e : std::initializer_list<Expected> {
-             { 44100.0, 50.0, -3.93 }, { 44100.0, 1000.0, 0.70 }, { 44100.0, 10000.0, 4.05 },
-             { 48000.0, 50.0, -3.93 }, { 48000.0, 1000.0, 0.70 }, { 48000.0, 10000.0, 4.04 },
-             { 96000.0, 50.0, -3.96 }, { 96000.0, 1000.0, 0.68 }, { 96000.0, 10000.0, 4.02 } })
-    // clang-format on
-    {
-        char name[64];
-        std::snprintf (name, sizeof (name), "%.0f Hz rate, %.0f Hz tone", e.rate, e.freq);
-        check (name, gainDb (e.rate, e.freq), e.db, 0.03);
+        check ("48 kHz shelf b0", f.shelf.b0, 1.53512485958697, 1e-9);
+        check ("48 kHz shelf b1", f.shelf.b1, -2.69169618940638, 1e-9);
+        check ("48 kHz shelf b2", f.shelf.b2, 1.19839281085285, 1e-9);
+        check ("48 kHz shelf a1", f.shelf.a1, -1.69065929318241, 1e-9);
+        check ("48 kHz shelf a2", f.shelf.a2, 0.73248077421585, 1e-9);
+        check ("48 kHz highpass a1", f.highPass.a1, -1.99004745483398, 1e-9);
+        check ("48 kHz highpass a2", f.highPass.a2, 0.99007225036621, 1e-9);
+
+        // Gain in dB at a few frequencies (reference values from an earlier run, within 0.03 dB)
+        struct Expected
+        {
+            double rate, freq, db;
+        };
+
+        // clang-format off
+	for (const auto& e : std::initializer_list<Expected> {
+		 { 44100.0, 50.0, -3.93 }, { 44100.0, 1000.0, 0.70 }, { 44100.0, 10000.0, 4.05 },
+		 { 48000.0, 50.0, -3.93 }, { 48000.0, 1000.0, 0.70 }, { 48000.0, 10000.0, 4.04 },
+		 { 96000.0, 50.0, -3.96 }, { 96000.0, 1000.0, 0.68 }, { 96000.0, 10000.0, 4.02 } })
+        // clang-format on
+        {
+            char name[64];
+            std::snprintf (name, sizeof (name), "%.0f Hz rate, %.0f Hz tone", e.rate, e.freq);
+            check (name, gainDb (e.rate, e.freq), e.db, 0.03);
+        }
+
+        std::printf ("\n%s\n", failures == 0 ? "All checks passed." : "Some checks FAILED.");
+        return failures == 0 ? 0 : 1;
     }
-
-    std::printf ("\n%s\n", failures == 0 ? "All checks passed." : "Some checks FAILED.");
-    return failures == 0 ? 0 : 1;
+    catch (const std::exception& e)
+    {
+        std::printf ("FAIL  unexpected exception: %s\n", e.what());
+        return 2;
+    }
 }

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 #include <vector>
+#include <exception>
 
 struct Segment
 {
@@ -64,26 +65,34 @@ static void check (const char* name, double actual, double expected, double tole
 
 int main()
 {
-    for (double rate : { 44100.0, 48000.0, 96000.0 })
+    try
     {
-        std::printf ("--- %.0f Hz ---\n", rate);
+        for (double rate : { 44100.0, 48000.0, 96000.0 })
+        {
+            std::printf ("--- %.0f Hz ---\n", rate);
 
-        check ("stereo 1 kHz sine, -23 dBFS, 20 s",
-               measure (rate, 2, { { -23.0, 20.0 } }), -23.0);
+            check ("stereo 1 kHz sine, -23 dBFS, 20 s",
+                   measure (rate, 2, { { -23.0, 20.0 } }), -23.0);
 
-        check ("same, followed by 20 s of silence (absolute gate)",
-               measure (rate, 2, { { -23.0, 20.0 }, { -200.0, 20.0 } }), -23.0);
+            check ("same, followed by 20 s of silence (absolute gate)",
+                   measure (rate, 2, { { -23.0, 20.0 }, { -200.0, 20.0 } }), -23.0);
 
-        check ("-36, then -23, then -36 dBFS (relative gate)",
-               measure (rate, 2, { { -36.0, 10.0 }, { -23.0, 20.0 }, { -36.0, 10.0 } }), -23.0);
+            check ("-36, then -23, then -36 dBFS (relative gate)",
+                   measure (rate, 2, { { -36.0, 10.0 }, { -23.0, 20.0 }, { -36.0, 10.0 } }), -23.0);
 
-        check ("mono 1 kHz sine, -23 dBFS (one channel reads 3 LU lower)",
-               measure (rate, 1, { { -23.0, 20.0 } }), -26.0);
+            check ("mono 1 kHz sine, -23 dBFS (one channel reads 3 LU lower)",
+                   measure (rate, 1, { { -23.0, 20.0 } }), -26.0);
 
-        check ("silence only reports 'no signal'",
-               measure (rate, 2, { { -200.0, 5.0 } }), -100.0, 0.001);
+            check ("silence only reports 'no signal'",
+                   measure (rate, 2, { { -200.0, 5.0 } }), -100.0, 0.001);
+        }
+
+        std::printf ("\n%s\n", failures == 0 ? "All checks passed." : "Some checks FAILED.");
+        return failures == 0 ? 0 : 1;
     }
-
-    std::printf ("\n%s\n", failures == 0 ? "All checks passed." : "Some checks FAILED.");
-    return failures == 0 ? 0 : 1;
+    catch (const std::exception& e)
+    {
+        std::printf ("FAIL  unexpected exception: %s\n", e.what());
+        return 2;
+    }
 }
