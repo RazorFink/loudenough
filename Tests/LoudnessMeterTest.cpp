@@ -21,6 +21,7 @@ static double measure (double sampleRate, int channels, const std::vector<Segmen
 
     std::vector<std::vector<float>> buffers ((std::size_t) channels, std::vector<float> (chunk));
     std::vector<const float*> pointers;
+    pointers.reserve(buffers.size());
     for (auto& b : buffers)
         pointers.push_back (b.data());
 
