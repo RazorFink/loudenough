@@ -59,10 +59,12 @@ int main()
     // Gain in dB at a few frequencies (reference values from an earlier run, within 0.03 dB)
     struct Expected { double rate, freq, db; };
 
+    // clang-format off
     for (const auto& e : std::initializer_list<Expected> {
              { 44100.0, 50.0, -3.93 }, { 44100.0, 1000.0, 0.70 }, { 44100.0, 10000.0, 4.05 },
              { 48000.0, 50.0, -3.93 }, { 48000.0, 1000.0, 0.70 }, { 48000.0, 10000.0, 4.04 },
              { 96000.0, 50.0, -3.96 }, { 96000.0, 1000.0, 0.68 }, { 96000.0, 10000.0, 4.02 } })
+    // clang-format on
     {
         char name[64];
         std::snprintf (name, sizeof (name), "%.0f Hz rate, %.0f Hz tone", e.rate, e.freq);
