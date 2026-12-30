@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and package (windows-x64)
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@<your SHA> # vX.Y.Z
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Configure, build, test
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+          cmake --preset release
+          cmake --build --preset release
+          ctest --test-dir build-release --output-on-failure
+
+      - name: Package
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $name = "LoudEnough-$env:TAG-windows-x64"
+          $root = "dist/$name"
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          Copy-Item -Recurse "build-release/LoudEnough_artefacts/Release/VST3" "$root/VST3"
+          Copy-Item -Recurse "build-release/LoudEnough_artefacts/Release/Standalone" "$root/Standalone"
+          Get-ChildItem "LICENSE*", "README*" -ErrorAction SilentlyContinue | Copy-Item -Destination $root
+          Compress-Archive -Path $root -DestinationPath "dist/$name.zip"
+          $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name.zip" | Out-File "dist/$name.zip.sha256" -Encoding ascii
+
+      - uses: actions/upload-artifact@<same SHA as ci.yml> # vX.Y.Z
+        with:
+          name: release-dist
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@<new SHA> # vX.Y.Z
+        with:
+          name: release-dist
+          path: dist
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          flags=()
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" dist/* --verify-tag --generate-notes --title "$TAG" "${flags[@]}"
