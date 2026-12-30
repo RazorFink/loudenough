@@ -1,0 +1,3 @@
+name: loudenough CodeQL config
+paths-ignore:
+  - external/**
