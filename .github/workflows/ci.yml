@@ -14,6 +14,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@<same-pinned-sha-as-your-build-job> # v6.x.x
+
+      - name: Show tool versions
+        run: |
+          clang-format-18 --version
+          clang-tidy-18 --version
+
+      - name: Check formatting
+        run: clang-format-18 --dry-run --Werror Source/*.h Source/*.cpp Tests/*.cpp
+
+      - name: Static analysis (clang-tidy)
+        run: clang-tidy-18 Tests/KWeightingTest.cpp Tests/LoudnessMeterTest.cpp -- -std=c++17
   build-windows:
     runs-on: windows-latest
     steps:
