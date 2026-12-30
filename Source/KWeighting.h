@@ -35,7 +35,7 @@ namespace kw
                 const double gainDb = 3.999843853973347;
                 const double q = 0.7071752369554196;
 
-                const double k  = std::tan (pi * f0 / sampleRate);
+                const double k = std::tan (pi * f0 / sampleRate);
                 const double vh = std::pow (10.0, gainDb / 20.0);
                 const double vb = std::pow (vh, 0.4996667741545416);
                 const double a0 = 1.0 + k / q + k * k;
@@ -52,7 +52,7 @@ namespace kw
                 const double f0 = 38.13547087613982;
                 const double q = 0.5003270373253953;
 
-                const double k  = std::tan (pi * f0 / sampleRate);
+                const double k = std::tan (pi * f0 / sampleRate);
                 const double a0 = 1.0 + k / q + k * k;
 
                 highPass.b0 = 1.0;

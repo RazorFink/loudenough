@@ -72,10 +72,10 @@ namespace loudness
         double getIntegratedLufs() const noexcept { return integrated; }
 
     private:
-        static constexpr int hopsPerBlock = 4;              // 4 x 100 ms = 400 ms blocks
-        static constexpr double histogramMin = -70.0;       // also the absolute gate
+        static constexpr int hopsPerBlock = 4;          // 4 x 100 ms = 400 ms blocks
+        static constexpr double histogramMin = -70.0;   // also the absolute gate
         static constexpr double binWidth = 0.01;
-        static constexpr int numBins = 9000;                // -70 to +20 LUFS
+        static constexpr int numBins = 9000;   // -70 to +20 LUFS
 
         static double binCentre (int bin) noexcept { return histogramMin + ((double) bin + 0.5) * binWidth; }
 
@@ -119,7 +119,7 @@ namespace loudness
 
             const double lufs = -0.691 + 10.0 * std::log10 (energy);
 
-            if (lufs <= histogramMin)    // absolute gate
+            if (lufs <= histogramMin)   // absolute gate
                 return;
 
             int bin = (int) ((lufs - histogramMin) / binWidth);
@@ -137,7 +137,7 @@ namespace loudness
 
             for (int i = 0; i < numBins; ++i)
             {
-                energySum  += (double) counts[(std::size_t) i] * binEnergy[(std::size_t) i];
+                energySum += (double) counts[(std::size_t) i] * binEnergy[(std::size_t) i];
                 blockCount += counts[(std::size_t) i];
             }
 
@@ -154,7 +154,7 @@ namespace loudness
             {
                 if (binCentre (i) > relativeGate)
                 {
-                    energySum  += (double) counts[(std::size_t) i] * binEnergy[(std::size_t) i];
+                    energySum += (double) counts[(std::size_t) i] * binEnergy[(std::size_t) i];
                     blockCount += counts[(std::size_t) i];
                 }
             }

@@ -12,7 +12,7 @@ static double gainDb (double sampleRate, double frequency)
     kw::KWeightingFilter filter;
     filter.prepare (sampleRate);
 
-    const int settle  = (int) (sampleRate * 2.0);   // let the filter settle first
+    const int settle = (int) (sampleRate * 2.0);    // let the filter settle first
     const int measure = (int) (sampleRate * 4.0);   // then measure over 4 seconds
 
     double inSquares = 0.0, outSquares = 0.0;
@@ -24,7 +24,7 @@ static double gainDb (double sampleRate, double frequency)
 
         if (i >= settle)
         {
-            inSquares  += x * x;
+            inSquares += x * x;
             outSquares += y * y;
         }
     }
@@ -48,16 +48,19 @@ int main()
     kw::KWeightingFilter f;
     f.prepare (48000.0);
 
-    check ("48 kHz shelf b0",    f.shelf.b0,     1.53512485958697, 1e-9);
-    check ("48 kHz shelf b1",    f.shelf.b1,    -2.69169618940638, 1e-9);
-    check ("48 kHz shelf b2",    f.shelf.b2,     1.19839281085285, 1e-9);
-    check ("48 kHz shelf a1",    f.shelf.a1,    -1.69065929318241, 1e-9);
-    check ("48 kHz shelf a2",    f.shelf.a2,     0.73248077421585, 1e-9);
+    check ("48 kHz shelf b0", f.shelf.b0, 1.53512485958697, 1e-9);
+    check ("48 kHz shelf b1", f.shelf.b1, -2.69169618940638, 1e-9);
+    check ("48 kHz shelf b2", f.shelf.b2, 1.19839281085285, 1e-9);
+    check ("48 kHz shelf a1", f.shelf.a1, -1.69065929318241, 1e-9);
+    check ("48 kHz shelf a2", f.shelf.a2, 0.73248077421585, 1e-9);
     check ("48 kHz highpass a1", f.highPass.a1, -1.99004745483398, 1e-9);
-    check ("48 kHz highpass a2", f.highPass.a2,  0.99007225036621, 1e-9);
+    check ("48 kHz highpass a2", f.highPass.a2, 0.99007225036621, 1e-9);
 
     // Gain in dB at a few frequencies (reference values from an earlier run, within 0.03 dB)
-    struct Expected { double rate, freq, db; };
+    struct Expected
+    {
+        double rate, freq, db;
+    };
 
     // clang-format off
     for (const auto& e : std::initializer_list<Expected> {

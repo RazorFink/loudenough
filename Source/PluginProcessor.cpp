@@ -2,9 +2,9 @@
 #include "PluginEditor.h"
 
 LoudnessProcessor::LoudnessProcessor()
-	: AudioProcessor (BusesProperties()
-			.withInput ("Input", juce::AudioChannelSet::stereo(), true)
-			.withOutput ("Output", juce::AudioChannelSet::stereo(), true))
+    : AudioProcessor (BusesProperties()
+                          .withInput ("Input", juce::AudioChannelSet::stereo(), true)
+                          .withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
 }
 
@@ -17,7 +17,7 @@ void LoudnessProcessor::resetMeasurement()
 
 float LoudnessProcessor::getPeakDb() const noexcept
 {
-	return juce::Decibels::gainToDecibels (peakLinear.load(), -100.0f);
+    return juce::Decibels::gainToDecibels (peakLinear.load(), -100.0f);
 }
 
 void LoudnessProcessor::prepareToPlay (double sampleRate, int /*samplesPerBlock*/)
@@ -29,12 +29,12 @@ void LoudnessProcessor::prepareToPlay (double sampleRate, int /*samplesPerBlock*
 
 bool LoudnessProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
-	const auto& out = layouts.getMainOutputChannelSet();
+    const auto& out = layouts.getMainOutputChannelSet();
 
-	if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo())
-		return false;
+    if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo())
+        return false;
 
-	return out == layouts.getMainInputChannelSet();
+    return out == layouts.getMainInputChannelSet();
 }
 
 void LoudnessProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -64,10 +64,10 @@ void LoudnessProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 
 juce::AudioProcessorEditor* LoudnessProcessor::createEditor()
 {
-	return new LoudnessEditor (*this);
+    return new LoudnessEditor (*this);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-	return new LoudnessProcessor();
+    return new LoudnessProcessor();
 }
